@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fungsi Kuadrat Interaktif</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm and clear for SMA students
+   IDEA a sheet of graph paper in a math notebook where the parabola is drawn live
+   PICTURE the large interactive coordinate plane on each meeting, driven by sliders
+   COLOUR paper white, notebook-blue ink and grid, red-pen accent for vertex and roots
+   TYPE Lexend for titles, Source Sans 3 for text
+   LAYOUT laptop: steps column left, plane + controls right; phone: title, plane, controls, steps */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1626);--paper:light-dark(#f6f9ff,#132038);--grid:light-dark(#dbe5f7,#22324f);--grid2:light-dark(#b9cbeb,#2f4568);--ink:light-dark(#14203a,#e6ecfa);--soft:light-dark(#4b5876,#a9b6d3);--blue:light-dark(#1d4fb8,#7fa6ff);--red:light-dark(#d23a2a,#ff7a6b);--green:light-dark(#1f8a4c,#5fd394);--line:light-dark(#c9d6ef,#2c3d5e);--chip:light-dark(#e9f0ff,#1b2a48)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);text-wrap:balance}
+h2{font-size:clamp(24px,3vw,34px);text-wrap:balance}
+h3{font-size:18px;margin-top:4px}
+a{color:var(--blue)}
+header{background:var(--blue);color:#fff;padding:14px max(4vw,16px)}
+header .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;max-width:1240px;margin:auto}
+header b{font-family:Lexend,sans-serif;font-size:18px;margin-right:auto}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:8px;min-height:40px;display:inline-flex;align-items:center;font-weight:600;font-size:15px;border:1px solid rgba(255,255,255,.35)}
+nav a[aria-current=page]{background:#fff;color:#1d4fb8}
+main{max-width:1240px;margin:auto;padding:24px max(4vw,16px) 48px}
+.view{display:none}.view.on{display:block}
+.lead{color:var(--soft);font-size:17px;max-width:70ch;margin:10px 0 0}
+.lay{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;margin-top:20px;align-items:start}
+.lay>.right{position:sticky;top:12px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.fig{position:relative;height:clamp(300px,44vw,470px);border-radius:12px;border:1px solid var(--line);background:var(--paper);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px "Source Sans 3",sans-serif;fill:var(--soft)}
+svg text.lb{font-weight:700;paint-order:stroke;stroke:var(--paper);stroke-width:4px}
+.ctl{display:grid;gap:10px;margin-top:12px}
+.sl{display:grid;grid-template-columns:3.2em minmax(0,1fr) 4.2em;align-items:center;gap:10px}
+.sl label{font-family:Lexend,sans-serif;font-weight:700;font-style:italic}
+.sl output{font-variant-numeric:tabular-nums;font-weight:700;text-align:right;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue);background:transparent}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--blue);color:#fff;border-color:var(--blue)}
+.eq{font-family:Lexend,sans-serif;font-weight:700;font-size:clamp(20px,2.6vw,26px);color:var(--blue);white-space:nowrap;overflow-x:auto}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:8px;margin-top:10px}
+.read div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.read small{display:block;color:var(--soft);font-size:13px}
+.read b{font-size:17px;white-space:nowrap}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.steps li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.steps h3{display:flex;justify-content:space-between;gap:8px;font-size:16px}
+.steps h3 span{color:var(--red);white-space:nowrap;font-size:14px}
+.steps p{margin:4px 0 0}
+.lk{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.lk a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border-radius:10px;background:var(--red);color:#fff;text-decoration:none;font-weight:700}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:center}
+th{background:var(--chip)}
+.tog{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}
+.tog input{width:20px;height:20px;accent-color:var(--blue)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.meet{list-style:none;padding:0;margin:20px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px}
+.meet a{display:block;text-decoration:none;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;height:100%}
+.meet a:hover{border-color:var(--blue)}
+.meet b{font-family:Lexend,sans-serif;color:var(--blue)}
+.rk{margin-top:14px}.rk summary{font-family:Lexend,sans-serif;font-weight:700;cursor:pointer;min-height:32px}.rk ul{margin:6px 0 0;padding-left:20px}.lt{margin-top:14px}.lt h3{font-size:17px}.lt .q{margin-top:12px}.lt .q p{margin:0 0 6px;font-weight:600}.lt .op{display:grid;gap:6px}.lt .op button{text-align:left;font-weight:400}.lt .op button.ok{border-color:var(--green);background:color-mix(in srgb,var(--green) 16%,transparent);font-weight:700}.lt .op button.no{border-color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent)}.lt .fb{margin:6px 0 0;font-size:15px}.lt .fb b.ok{color:var(--green)}.lt .fb b.no{color:var(--red)}.lt .sc{margin-top:10px;font-weight:700}.note{font-size:14px;color:var(--soft);margin-top:10px}
+footer{border-top:1px solid var(--line);color:var(--soft);font-size:14px;padding:18px max(4vw,16px);text-align:center}
+@media(max-width:860px){.lay,.hero{grid-template-columns:minmax(0,1fr)}.lay>.right{position:static;order:-1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><div class="row"><b>Fungsi Kuadrat Interaktif</b><nav id="nav">
+<a href="#beranda">Beranda</a><a href="#p1">1 Konsep</a><a href="#p2">2 Koefisien a</a><a href="#p3">3 Koefisien b, c</a><a href="#p4">4 Titik puncak</a><a href="#p5">5 Diskriminan</a><a href="#p6">6 Pemodelan</a></nav></div></header>
+<main>
+
+<section class="view" id="v-beranda">
+<div class="hero"><div>
+<h1>Temukan sendiri sifat-sifat fungsi kuadrat</h1>
+<p class="lead">Media pendamping LKPD 1–6 untuk pembelajaran Discovery Learning. Geser nilai a, b, dan c, amati perubahan grafik, lalu tuliskan temuanmu di LKPD kelompok.</p>
+<div class="card" style="margin-top:16px"><b>Cara menggunakan</b><ol style="margin:6px 0 0;padding-left:20px"><li>Pilih pertemuan sesuai jadwal di menu atas.</li><li>Buka LKPD dengan tombol merah di setiap pertemuan.</li><li>Ikuti langkah di kiri; gunakan grafik di kanan untuk mengamati dan membuktikan dugaan.</li><li>Tulis semua jawaban di LKPD, bukan di website.</li><li>Setelah kesimpulan ditulis, buka Rangkuman lalu kerjakan Latihan untuk mendapat umpan balik langsung.</li></ol></div>
+</div><div class="fig" id="f0"><svg></svg></div></div>
+<ul class="meet" id="meet"></ul>
+</section>
+
+<section class="view" id="v-p1">
+<h2>Pertemuan 1: Konsep dan bentuk umum fungsi kuadrat</h2>
+<p class="lead">Bandingkan fungsi kuadrat y = x² dengan fungsi linear y = 2x melalui tabel nilai dan grafik.</p>
+<div class="lay"><div><ol class="steps" id="s1"></ol><div class="lk"><a id="l1" href="#">Buka LKPD 1</a></div><details class="card rk"><summary>Rangkuman Pertemuan 1</summary><p class="note" style="margin-top:4px">Buka setelah kelompok menuliskan kesimpulan (generalisasi) di LKPD.</p><ul><li>Bentuk umum fungsi kuadrat: f(x) = ax² + bx + c dengan a ≠ 0.</li><li>Grafiknya berbentuk parabola (melengkung) dan simetris; pada y = x², nilai f(−x) = f(x).</li><li>Perubahan Δy pada fungsi kuadrat tidak tetap, sedangkan pada fungsi linear Δy tetap sehingga grafiknya lurus.</li><li>Pada y = x²: a = 1, b = 0, c = 0, dan titik terendahnya (0, 0).</li></ul></details><section class="card lt" id="lt1" aria-label="Latihan Pertemuan 1"></section></div>
+<div class="right"><div class="fig" id="f1"><svg></svg></div>
+<div class="ctl"><div class="btns"><label class="tog"><input type="checkbox" id="c1q" checked> y = x²</label><label class="tog"><input type="checkbox" id="c1l" checked> y = 2x</label><label class="tog"><input type="checkbox" id="c1t"> Tampilkan nilai pada tabel</label></div>
+<div class="scroll"><table id="t1"></table></div><p class="note">Nilai tabel disembunyikan dulu. Hitung sendiri di LKPD, lalu centang "Tampilkan nilai" untuk memeriksa.</p></div></div></div>
+</section>
+
+<section class="view" id="v-p2">
+<h2>Pertemuan 2: Pengaruh koefisien a</h2>
+<p class="lead">Amati arah bukaan dan kelebaran grafik f(x) = ax² ketika nilai a berubah.</p>
+<div class="lay"><div><ol class="steps" id="s2"></ol><div class="lk"><a id="l2" href="#">Buka LKPD 2</a></div><details class="card rk"><summary>Rangkuman Pertemuan 2</summary><p class="note" style="margin-top:4px">Buka setelah kelompok menuliskan kesimpulan (generalisasi) di LKPD.</p><ul><li>a &gt; 0: parabola terbuka ke atas; a &lt; 0: parabola terbuka ke bawah.</li><li>Makin besar |a|, grafik makin sempit; makin kecil |a|, grafik makin lebar.</li><li>Untuk f(x) = ax², titik puncak selalu (0, 0) dan sumbu simetrinya x = 0.</li></ul></details><section class="card lt" id="lt2" aria-label="Latihan Pertemuan 2"></section></div>
+<div class="right"><div class="eq" id="e2"></div><div class="fig" id="f2"><svg></svg></div>
+<div class="ctl"><div class="sl"><label for="a2">a</label><input type="range" id="a2" min="-5" max="5" step="0.25" value="1"><output id="o2"></output></div>
+<div class="btns" id="b2"></div><label class="tog"><input type="checkbox" id="c2r" checked> Tampilkan y = x² sebagai acuan (putus-putus)</label>
+<div class="read" id="r2"></div><label class="tog"><input type="checkbox" id="tvc2"> Tampilkan tabel nilai (terhubung dengan grafik dan persamaan)</label><div class="scroll"><table id="tv2" hidden></table></div></div></div></div>
+</section>
+
+<section class="view" id="v-p3">
+<h2>Pertemuan 3: Pengaruh koefisien b dan konstanta c</h2>
+<p class="lead">Geser nilai b dan c pada f(x) = x² + bx + c. Perhatikan sumbu simetri, titik puncak, dan titik potong dengan sumbu y.</p>
+<div class="lay"><div><ol class="steps" id="s3"></ol><div class="lk"><a id="l3" href="#">Buka LKPD 3</a></div><details class="card rk"><summary>Rangkuman Pertemuan 3</summary><p class="note" style="margin-top:4px">Buka setelah kelompok menuliskan kesimpulan (generalisasi) di LKPD.</p><ul><li>Konstanta c adalah titik potong grafik dengan sumbu y, yaitu (0, c), karena f(0) = c.</li><li>Koefisien b (bersama a) menentukan letak sumbu simetri. Untuk a = 1: b &gt; 0 menggeser puncak ke kiri, b &lt; 0 ke kanan.</li><li>Mengubah b atau c tidak mengubah arah bukaan dan kelebaran grafik; keduanya ditentukan oleh a.</li></ul></details><section class="card lt" id="lt3" aria-label="Latihan Pertemuan 3"></section></div>
+<div class="right"><div class="eq" id="e3"></div><div class="fig" id="f3"><svg></svg></div>
+<div class="ctl"><div class="sl"><label for="b3">b</label><input type="range" id="b3" min="-6" max="6" step="1" value="0"><output id="ob3"></output></div>
+<div class="sl"><label for="c3">c</label><input type="range" id="c3" min="-6" max="6" step="1" value="1"><output id="oc3"></output></div>
+<div class="btns" id="bb3"></div><label class="tog"><input type="checkbox" id="c3r" checked> Tampilkan grafik acuan b = 0, c = 0 (putus-putus)</label>
+<div class="read" id="r3"></div><label class="tog"><input type="checkbox" id="tvc3"> Tampilkan tabel nilai (terhubung dengan grafik dan persamaan)</label><div class="scroll"><table id="tv3" hidden></table></div></div></div></div>
+</section>
+
+<section class="view" id="v-p4">
+<h2>Pertemuan 4: Sumbu simetri dan titik puncak</h2>
+<p class="lead">Temukan hubungan nilai −b/(2a) dengan absis titik puncak grafik f(x) = ax² + bx + c.</p>
+<div class="lay"><div><ol class="steps" id="s4"></ol><div class="lk"><a id="l4" href="#">Buka LKPD 4</a></div><details class="card rk"><summary>Rangkuman Pertemuan 4</summary><p class="note" style="margin-top:4px">Buka setelah kelompok menuliskan kesimpulan (generalisasi) di LKPD.</p><ul><li>Sumbu simetri: x = −b/(2a).</li><li>Titik puncak: (−b/(2a), f(−b/(2a))).</li><li>a &gt; 0: titik puncak adalah titik minimum; a &lt; 0: titik puncak adalah titik maksimum.</li></ul></details><section class="card lt" id="lt4" aria-label="Latihan Pertemuan 4"></section></div>
+<div class="right"><div class="eq" id="e4"></div><div class="fig" id="f4"><svg></svg></div>
+<div class="ctl"><div class="sl"><label for="a4">a</label><input type="range" id="a4" min="-3" max="3" step="0.5" value="1"><output id="oa4"></output></div>
+<div class="sl"><label for="b4">b</label><input type="range" id="b4" min="-8" max="8" step="1" value="-6"><output id="ob4"></output></div>
+<div class="sl"><label for="c4">c</label><input type="range" id="c4" min="-8" max="8" step="1" value="8"><output id="oc4"></output></div>
+<div class="btns" id="bb4"></div><label class="tog"><input type="checkbox" id="c4v"> Tampilkan koordinat titik puncak (untuk memeriksa)</label>
+<div class="read" id="r4"></div><label class="tog"><input type="checkbox" id="tvc4"> Tampilkan tabel nilai (terhubung dengan grafik dan persamaan)</label><div class="scroll"><table id="tv4" hidden></table></div></div></div></div>
+</section>
+
+<section class="view" id="v-p5">
+<h2>Pertemuan 5: Akar persamaan kuadrat dan diskriminan</h2>
+<p class="lead">Hubungkan nilai D = b² − 4ac dengan banyaknya titik potong grafik terhadap sumbu x.</p>
+<div class="lay"><div><ol class="steps" id="s5"></ol><div class="lk"><a id="l5" href="#">Buka LKPD 5</a></div><details class="card rk"><summary>Rangkuman Pertemuan 5</summary><p class="note" style="margin-top:4px">Buka setelah kelompok menuliskan kesimpulan (generalisasi) di LKPD.</p><ul><li>Diskriminan: D = b² − 4ac.</li><li>D &gt; 0: dua akar real berbeda, grafik memotong sumbu x di dua titik.</li><li>D = 0: akar kembar, grafik menyinggung sumbu x di satu titik.</li><li>D &lt; 0: tidak ada akar real, grafik tidak memotong sumbu x.</li></ul></details><section class="card lt" id="lt5" aria-label="Latihan Pertemuan 5"></section></div>
+<div class="right"><div class="eq" id="e5"></div><div class="fig" id="f5"><svg></svg></div>
+<div class="ctl"><div class="sl"><label for="a5">a</label><input type="range" id="a5" min="-3" max="3" step="0.5" value="1"><output id="oa5"></output></div>
+<div class="sl"><label for="b5">b</label><input type="range" id="b5" min="-8" max="8" step="1" value="-5"><output id="ob5"></output></div>
+<div class="sl"><label for="c5">c</label><input type="range" id="c5" min="-8" max="8" step="1" value="6"><output id="oc5"></output></div>
+<div class="btns" id="bb5"></div><label class="tog"><input type="checkbox" id="c5v"> Tampilkan nilai D dan akar (untuk memeriksa)</label>
+<div class="read" id="r5"></div><label class="tog"><input type="checkbox" id="tvc5"> Tampilkan tabel nilai (terhubung dengan grafik dan persamaan)</label><div class="scroll"><table id="tv5" hidden></table></div></div></div></div>
+</section>
+
+<section class="view" id="v-p6">
+<h2>Pertemuan 6: Pemodelan dan optimasi – kandang ayam</h2>
+<p class="lead">Kawat 40 m dipakai memagari kandang persegi panjang. Ubah lebar kandang dan amati perubahan luasnya.</p>
+<div class="lay"><div><ol class="steps" id="s6"></ol><div class="lk"><a id="l6" href="#">Buka LKPD 6</a></div><details class="card rk"><summary>Rangkuman Pertemuan 6</summary><p class="note" style="margin-top:4px">Buka setelah kelompok menuliskan kesimpulan (generalisasi) di LKPD.</p><ul><li>Langkah pemodelan: tentukan variabel, nyatakan besaran lain dalam variabel itu, susun fungsi, tentukan batas nilai variabel.</li><li>Nilai optimum fungsi kuadrat berada di x = −b/(2a); nilai maksimum atau minimumnya adalah f(−b/(2a)).</li><li>Periksa hasil hitungan dengan data tabel dan grafik, lalu tafsirkan jawabannya sesuai konteks masalah.</li></ul></details><section class="card lt" id="lt6" aria-label="Latihan Pertemuan 6"></section></div>
+<div class="right"><div class="fig" id="f6" style="height:clamp(300px,36vw,400px)"><svg></svg></div>
+<div class="ctl"><div class="sl"><label for="x6">x</label><input type="range" id="x6" min="1" max="19" step="1" value="5"><output id="ox6"></output></div>
+<div class="read" id="r6"></div>
+<div class="btns"><button class="pri" id="rec6" type="button">Catat ke tabel</button><button id="clr6" type="button">Kosongkan tabel</button><label class="tog"><input type="checkbox" id="c6c"> Tampilkan kurva luas (setelah Tahap 4)</label></div>
+<div class="fig" id="f6b" style="height:clamp(220px,26vw,280px)"><svg></svg></div>
+<div class="scroll"><table id="t6"></table></div></div></div></div>
+</section>
+</main>
+<footer>Media pembelajaran berbasis web untuk penelitian "Efektivitas Penggunaan Media Berbasis Web Interaktif dalam Model Discovery Learning terhadap Kemampuan Penalaran dan Representasi Matematis Siswa pada Materi Fungsi Kuadrat di SMAN 1 Dampelas". Disusun oleh Hilda, Magister Pendidikan Matematika, Universitas Terbuka.</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=v=>{const r=Math.round(v*100)/100;return (Object.is(r,-0)?0:r).toLocaleString('id-ID').replace('-','−')};
+const LK={1:'1TnIjTMlIdQDv-KmZ3NPgNceOR1vIRAlG',2:'1aMgqu1GiGQM_v6tpmHdPbvEta8oXaL9y',3:'1RKgbxvmdvgzR5NUoEVhaxqz2Q_q1VomV',4:'1mhZQEInLGacN_qDfSfyrM2w4X7yRDxvs',5:'15oNfHatDBqlosfGvVRp67lLpBE37hVca',6:'1NemQcDFfAPhiIAKIit0klLcZE3M3PGHH'};
+for(const k in LK){$('l'+k).href='https://drive.google.com/file/d/'+LK[k]+'/view?usp=sharing'}
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const eqStr=(a,b,c)=>{let s='f(x) = ';const t=[];
+ if(a){t.push((a===1?'':a===-1?'−':fmt(a))+'x²')}
+ if(b){t.push((b<0?'− ':'+ ')+(Math.abs(b)===1?'':fmt(Math.abs(b)))+'x')}
+ if(c){t.push((c<0?'− ':'+ ')+fmt(Math.abs(c)))}
+ let r=t.join(' ');if(r.startsWith('+ '))r=r.slice(2);return s+(r||'0')};
+const figs={};
+function plot(id,o){figs[id]=o;draw(id)}
+function draw(id){const o=figs[id];if(!o)return;const svg=$(id).querySelector('svg');const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+ const m=10,[x0,x1]=o.xr;let [y0,y1]=o.yr;
+ const sx=x=>m+(x-x0)/(x1-x0)*(W-2*m),sy=y=>H-m-(y-y0)/(y1-y0)*(H-2*m);
+ const st=o.step||1,ys=o.ystep||st;let g='';
+ for(let x=Math.ceil(x0/st)*st;x<=x1;x+=st)g+=`<line x1="${sx(x)}" y1="0" x2="${sx(x)}" y2="${H}" stroke="var(--grid)"/>`;
+ for(let y=Math.ceil(y0/ys)*ys;y<=y1;y+=ys)g+=`<line x1="0" y1="${sy(y)}" x2="${W}" y2="${sy(y)}" stroke="var(--grid)"/>`;
+ g+=`<line x1="0" y1="${sy(0)}" x2="${W}" y2="${sy(0)}" stroke="var(--ink)" stroke-width="1.4"/><line x1="${sx(0)}" y1="0" x2="${sx(0)}" y2="${H}" stroke="var(--ink)" stroke-width="1.4"/>`;
+ const skip=W<520?2:1;let k=0;
+ for(let x=Math.ceil(x0/st)*st;x<=x1-st/2;x+=st){if(Math.abs(x)>1e-9&&(k++%skip===0))g+=`<text x="${sx(x)}" y="${Math.min(H-4,sy(0)+16)}" text-anchor="middle">${fmt(x)}</text>`}
+ k=0;for(let y=Math.ceil(y0/ys)*ys;y<=y1-ys/2;y+=ys){if(Math.abs(y)>1e-9&&(k++%skip===0))g+=`<text x="${sx(0)-5}" y="${sy(y)+4}" text-anchor="end">${fmt(y)}</text>`}
+ g+=`<text x="${W-14}" y="${sy(0)-6}" class="lb">x</text><text x="${sx(0)+6}" y="16" class="lb">y</text>`;
+ (o.v||[]).forEach(v=>{g+=`<line x1="${sx(v.x)}" y1="0" x2="${sx(v.x)}" y2="${H}" stroke="${v.c}" stroke-dasharray="6 5" stroke-width="1.6"/>`;if(v.t)g+=`<text x="${sx(v.x)+6}" y="34" class="lb" style="fill:${v.c}">${v.t}</text>`});
+ (o.f||[]).forEach(f=>{let d='',pen=false;const n=Math.max(200,W);for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,y=f.fn(x);if(!isFinite(y)||y<y0-50||y>y1+50){pen=false;continue}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+sy(Math.max(y0-2,Math.min(y1+2,y))).toFixed(1);pen=true}
+  g+=`<path d="${d}" fill="none" stroke="${f.c}" stroke-width="${f.w||3}" ${f.dash?'stroke-dasharray="7 6"':''} stroke-linecap="round"/>`;
+  if(f.t){const xt=f.tx??x1-(x1-x0)*.18,yt=f.fn(xt);if(yt>y0&&yt<y1)g+=`<text x="${sx(xt)+8}" y="${sy(yt)+(f.dy||0)}" class="lb" style="fill:${f.c}">${f.t}</text>`}});
+ (o.p||[]).forEach(p=>{if(p.y<y0||p.y>y1||p.x<x0||p.x>x1)return;g+=`<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="${p.r||5}" fill="${p.c}" stroke="var(--paper)" stroke-width="2"/>`;if(p.t){const right=sx(p.x)<W-120;g+=`<text x="${sx(p.x)+(right?9:-9)}" y="${sy(p.y)+(p.dy??-9)}" text-anchor="${right?'start':'end'}" class="lb" style="fill:${p.c}">${p.t}</text>`}});
+ svg.innerHTML=g}
+const ro=new ResizeObserver(()=>Object.keys(figs).forEach(draw));
+const steps=(id,arr)=>{$(id).innerHTML=arr.map(s=>`<li><h3>${s[0]}<span>${s[1]}</span></h3><p>${s[2]}</p></li>`).join('')};
+const BLUE='var(--blue)',RED='var(--red)',GREEN='var(--green)',SOFT='var(--soft)';
+
+/* beranda */
+plot('f0',{xr:[-4,6],yr:[-5,8],f:[{fn:x=>x*x,c:BLUE},{fn:x=>.25*x*x,c:GREEN,dash:1},{fn:x=>-(x*x)+2,c:RED},{fn:x=>x*x-6*x+8,c:SOFT,w:2}],p:[{x:3,y:-1,c:RED,t:'puncak'}]});
+const MT=[['1','Konsep dan bentuk umum','y = x² dibandingkan y = 2x'],['2','Pengaruh koefisien a','Arah bukaan dan kelebaran'],['3','Pengaruh b dan c','Pergeseran dan titik potong sumbu y'],['4','Titik puncak dan sumbu simetri','Rumus x = −b/(2a)'],['5','Diskriminan','Banyak titik potong sumbu x'],['6','Pemodelan dan optimasi','Luas maksimum kandang']];
+$('meet').innerHTML=MT.map(m=>`<li><a href="#p${m[0]}"><b>Pertemuan ${m[0]}</b><br>${m[1]}<br><span style="color:var(--soft)">${m[2]}</span></a></li>`).join('');
+
+/* P1 */
+steps('s1',[['Langkah 1: Stimulasi','skor 10','Amati lintasan bola basket (melengkung) dan jalan menanjak (lurus). Jawab pertanyaan 1 dan 2 di LKPD.'],['Langkah 2: Identifikasi masalah','skor 10','Tulis dugaan kelompok: mengapa grafik fungsi kuadrat melengkung, sedangkan fungsi linear lurus?'],['Langkah 3: Pengumpulan data','skor 25','Lengkapi Tabel A (y = x²) dan Tabel B (y = 2x) untuk x = −3 sampai 3, lalu hitung perubahan Δy.'],['Langkah 4: Pengolahan data','skor 30','Gambar titik-titik pada bidang Kartesius LKPD. Cocokkan dengan grafik di samping, lalu lengkapi tabel perbandingan lima aspek.'],['Langkah 5: Pembuktian','skor 10','Tulis bentuk umum, tentukan a, b, c dari y = x², dan buktikan f(−2) = f(2).'],['Langkah 6: Generalisasi','skor 15','Simpulkan ciri dan bentuk grafik fungsi kuadrat.']]);
+function p1(){const q=$('c1q').checked,l=$('c1l').checked,sh=$('c1t').checked;const xs=[-3,-2,-1,0,1,2,3];
+ const f=[],p=[];if(q){f.push({fn:x=>x*x,c:BLUE,t:'y = x²',tx:2.3});if(sh)xs.forEach(x=>p.push({x,y:x*x,c:BLUE,r:4}))}
+ if(l){f.push({fn:x=>2*x,c:RED,t:'y = 2x',tx:-3.4,dy:-10});if(sh)xs.forEach(x=>p.push({x,y:2*x,c:RED,r:4}))}
+ plot('f1',{xr:[-4,4],yr:[-7,10],f,p});
+ const cell=v=>sh?fmt(v):'…';const dq=xs.slice(1).map((x,i)=>x*x-xs[i]**2);
+ $('t1').innerHTML=`<tr><th>x</th>${xs.map(x=>`<th>${fmt(x)}</th>`).join('')}</tr><tr><th>y = x²</th>${xs.map(x=>`<td>${cell(x*x)}</td>`).join('')}</tr><tr><th>Δy (x²)</th><td></td>${dq.map(d=>`<td>${cell(d)}</td>`).join('')}</tr><tr><th>y = 2x</th>${xs.map(x=>`<td>${cell(2*x)}</td>`).join('')}</tr><tr><th>Δy (2x)</th><td></td>${dq.map(()=>`<td>${cell(2)}</td>`).join('')}</tr>`}
+['c1q','c1l','c1t'].forEach(i=>$(i).addEventListener('change',p1));
+
+/* P2 */
+steps('s2',[['Tahap 1: Stimulasi','skor 10','Klik tombol a = 3, 1, 0,5, −1, −3 satu per satu. Catat arah bukaan dan kelebaran tiap grafik.'],['Tahap 2: Identifikasi masalah','skor 16','Tulis dugaan: bagaimana tanda a memengaruhi arah bukaan, dan besar a memengaruhi kelebaran?'],['Tahap 3: Pengumpulan data','skor 18','Isi tabel untuk a = 1, a = 3, dan a = 0,5 (arah dan bentuk: sempit/sedang/lebar).'],['Tahap 4: Pengolahan data','skor 16','Bandingkan a = −1 dan a = −3 dengan a positif. Pola apa yang muncul?'],['Tahap 5: Pembuktian','skor 18','Prediksi dulu grafik a = 5 dan a = −0,25 di LKPD, lalu klik tombolnya untuk memeriksa.'],['Tahap 6: Kesimpulan','skor 22','Simpulkan pengaruh a beserta alasan matematisnya.']]);
+$('b2').innerHTML=[3,1,.5,-1,-3,5,-.25].map(a=>`<button type="button" data-a="${a}">a = ${fmt(a)}</button>`).join('');
+$('b2').addEventListener('click',e=>{const a=e.target.dataset.a;if(a!==undefined){$('a2').value=a;p2()}});
+function p2(){let a=+$('a2').value;if(a===0){a=.25;$('a2').value=a}$('o2').textContent=fmt(a);$('e2').textContent=eqStr(a,0,0);
+ const f=[];if($('c2r').checked&&a!==1)f.push({fn:x=>x*x,c:SOFT,w:2,dash:1});f.push({fn:x=>a*x*x,c:a>0?BLUE:RED,w:3.5});
+ plot('f2',{xr:[-4,4],yr:[-8,8],ystep:2,f,p:[{x:0,y:0,c:RED,t:'(0, 0)',dy:a>0?18:-9}]});
+ const L=Math.abs(a)>1?'lebih sempit dari y = x²':Math.abs(a)<1?'lebih lebar dari y = x²':'sama dengan y = x²';
+ $('r2').innerHTML=`<div><small>Arah bukaan</small><b>${a>0?'ke atas':'ke bawah'}</b></div><div><small>|a|</small><b>${fmt(Math.abs(a))}</b></div><div><small>Kelebaran</small><b style="white-space:normal">${L}</b></div><div><small>Nilai y saat x = 1</small><b>${fmt(a)}</b></div>`}
+['a2','c2r'].forEach(i=>$(i).addEventListener('input',p2));
+
+/* P3 */
+steps('s3',[['Tahap 1–2: Stimulasi dan masalah','skor 10','Geser b sambil c tetap, lalu geser c sambil b tetap. Tulis dugaan kelompok tentang pengaruh b dan c.'],['Soal 1: Pengaruh b','skor 20','Klik tombol "Soal 1" untuk b = −2, 0, 2 pada y = x² + bx + 1. Catat sumbu simetri dan arah pergeseran puncak.'],['Soal 2: Pengaruh c','skor 20','Klik tombol "Soal 2" untuk c = −3, 0, 3 pada y = x² + 2x + c. Catat titik potong sumbu y.'],['Tahap 5: Verifikasi','skor 25','Prediksi grafik y = x² − 4x + 2 di LKPD, lalu atur b = −4, c = 2 untuk memeriksa. Buktikan mengapa c selalu titik potong sumbu y.'],['Tahap 6: Generalisasi','skor 25','Lengkapi tabel: apa yang dipengaruhi b, apa yang dipengaruhi c, dan apa yang tidak berubah.']]);
+const PB3=[['Soal 1: b = −2',-2,1],['b = 0',0,1],['b = 2',2,1],['Soal 2: c = −3',2,-3],['c = 0',2,0],['c = 3',2,3]];
+$('bb3').innerHTML=PB3.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+$('bb3').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){$('b3').value=PB3[i][1];$('c3').value=PB3[i][2];p3()}});
+function p3(){const b=+$('b3').value,c=+$('c3').value;$('ob3').textContent=fmt(b);$('oc3').textContent=fmt(c);$('e3').textContent=eqStr(1,b,c);
+ const xp=-b/2,yp=c-b*b/4,f=[];if($('c3r').checked)f.push({fn:x=>x*x,c:SOFT,w:2,dash:1});f.push({fn:x=>x*x+b*x+c,c:BLUE,w:3.5});
+ plot('f3',{xr:[-6,6],yr:[-8,10],ystep:2,f,v:[{x:xp,c:RED,t:'x = '+fmt(xp)}],p:[{x:xp,y:yp,c:RED,t:'puncak',dy:18},{x:0,y:c,c:GREEN,t:'(0, '+fmt(c)+')'}]});
+ $('r3').innerHTML=`<div><small>Sumbu simetri</small><b>x = ${fmt(xp)}</b></div><div><small>Puncak bergeser</small><b>${xp>0?'ke kanan':xp<0?'ke kiri':'tepat di sumbu y'}</b></div><div><small>Titik potong sumbu y</small><b>(0, ${fmt(c)})</b></div>`}
+['b3','c3','c3r'].forEach(i=>$(i).addEventListener('input',p3));
+
+/* P4 */
+steps('s4',[['Sintaks 1: Stimulasi','skor 10','Klik "Stimulasi". Amati grafik y = x² − 6x + 8: mengapa hanya ada satu titik terendah, dan bagaimana garis x = 3 membelah grafik?'],['Sintaks 2: Identifikasi masalah','skor 10','Tulis pertanyaan tentang hubungan a dan b dengan letak sumbu simetri dan titik puncak.'],['Sintaks 3: Pengumpulan data','skor 20','Klik kelima fungsi di bawah grafik. Catat a, b, hitung −b/(2a), lalu baca koordinat titik puncak dari grafik.'],['Sintaks 4: Pengolahan data','skor 20','Bandingkan −b/(2a) dengan absis titik puncak. Tuliskan pola dan hipotesismu.'],['Sintaks 5: Verifikasi','skor 20','Hitung titik puncak y = 2x² − 8x + 5 di LKPD, lalu klik "Verifikasi" dan centang "Tampilkan koordinat".'],['Sintaks 6: Generalisasi','skor 20','Tulis rumus umum sumbu simetri dan titik puncak, serta maknanya dalam kehidupan nyata.']]);
+const PB4=[['Stimulasi',1,-6,8],['x² − 2x − 8',1,-2,-8],['x² + 6x + 5',1,6,5],['2x² − 4x + 1',2,-4,1],['−x² + 4x + 1',-1,4,1],['3x² + 6x',3,6,0],['Verifikasi',2,-8,5]];
+$('bb4').innerHTML=PB4.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+$('bb4').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){[$('a4').value,$('b4').value,$('c4').value]=PB4[i].slice(1);p4()}});
+function p4(){let a=+$('a4').value;if(a===0){a=.5;$('a4').value=a}const b=+$('b4').value,c=+$('c4').value;['a','b','c'].forEach((k,i)=>$('o'+k+'4').textContent=fmt([a,b,c][i]));$('e4').textContent=eqStr(a,b,c);
+ const xp=-b/(2*a),yp=a*xp*xp+b*xp+c,show=$('c4v').checked;
+ plot('f4',{xr:[-7,7],yr:[-11,11],ystep:2,f:[{fn:x=>a*x*x+b*x+c,c:BLUE,w:3.5}],v:[{x:xp,c:RED,t:'sumbu simetri'}],p:[{x:xp,y:yp,c:RED,t:show?'('+fmt(xp)+'; '+fmt(yp)+')':'titik puncak',dy:a>0?20:-10}]});
+ $('r4').innerHTML=`<div><small>−b/(2a)</small><b>${show?fmt(xp):'hitung di LKPD'}</b></div><div><small>Titik puncak</small><b>${show?'('+fmt(xp)+'; '+fmt(yp)+')':'…'}</b></div><div><small>Jenis nilai optimum</small><b>${a>0?'minimum':'maksimum'}</b></div>`}
+['a4','b4','c4','c4v'].forEach(i=>$(i).addEventListener('input',p4));
+
+/* P5 */
+steps('s5',[['Sintaks 1: Stimulasi','skor 10','Klik Grafik A, B, dan C. Catat kedudukan tiap grafik terhadap sumbu x beserta titik potongnya.'],['Sintaks 2: Identifikasi masalah','skor 10','Tulis pertanyaan atau hipotesis: apakah nilai b² − 4ac menentukan banyak titik potong?'],['Sintaks 3: Pengumpulan data','skor 20','Hitung D untuk ketiga fungsi di LKPD. Centang "Tampilkan nilai D" untuk memeriksa hitunganmu.'],['Sintaks 4: Pengolahan data','skor 20','Geser a, b, c sendiri. Kapan grafik memotong di dua titik, menyinggung, atau tidak memotong? Lengkapi tabel D > 0, D = 0, D < 0.'],['Sintaks 5: Verifikasi','skor 20','Prediksi y = 2x² − 3x + 5 tanpa menggambar, lalu klik "Verifikasi" untuk membuktikan.'],['Sintaks 6: Generalisasi','skor 20','Simpulkan peran D terhadap jenis akar dan kedudukan grafik.']]);
+const PB5=[['Grafik A',1,-5,6],['Grafik B',1,-4,4],['Grafik C',1,1,3],['Verifikasi',2,-3,5]];
+$('bb5').innerHTML=PB5.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+$('bb5').addEventListener('click',e=>{const i=e.target.dataset.i;if(i!==undefined){[$('a5').value,$('b5').value,$('c5').value]=PB5[i].slice(1);p5()}});
+function p5(){let a=+$('a5').value;if(a===0){a=.5;$('a5').value=a}const b=+$('b5').value,c=+$('c5').value;['a','b','c'].forEach((k,i)=>$('o'+k+'5').textContent=fmt([a,b,c][i]));$('e5').textContent=eqStr(a,b,c);
+ const D=b*b-4*a*c,show=$('c5v').checked,p=[];let roots=[];
+ if(D>1e-9){roots=[(-b-Math.sqrt(D))/(2*a),(-b+Math.sqrt(D))/(2*a)].sort((u,v)=>u-v)}else if(Math.abs(D)<1e-9)roots=[-b/(2*a)];
+ roots.forEach((r,i)=>p.push({x:r,y:0,c:RED,t:show?'x = '+fmt(r):'',dy:i?18:-9}));
+ plot('f5',{xr:[-7,7],yr:[-9,11],ystep:2,f:[{fn:x=>a*x*x+b*x+c,c:BLUE,w:3.5}],p});
+ const pos=D>0?'memotong di dua titik':D===0?'menyinggung di satu titik':'tidak memotong';
+ $('r5').innerHTML=`<div><small>D = b² − 4ac</small><b>${show?fmt(b*b)+' − '+fmt(4*a*c).replace('−','(−')+(4*a*c<0?')':'')+' = '+fmt(D):'hitung di LKPD'}</b></div><div><small>Kedudukan terhadap sumbu x</small><b style="white-space:normal">${pos}</b></div><div><small>Banyak akar real</small><b>${roots.length}</b></div>`}
+['a5','b5','c5','c5v'].forEach(i=>$(i).addEventListener('input',p5));
+
+/* P6 */
+steps('s6',[['Tahap 1: Stimulasi','skor 10','Baca masalah kandang ayam. Tulis yang diketahui dan ditanyakan di LKPD.'],['Tahap 2: Identifikasi masalah','skor 14','Nyatakan panjang p dalam lebar x, tentukan batas nilai x, dan tulis hipotesis lebar yang membuat luas maksimum.'],['Tahap 3: Pengumpulan data','skor 14','Geser x ke 5, 8, 10, 12, 15 dan klik "Catat ke tabel". Bandingkan dengan tabel di LKPD.'],['Tahap 4: Pengolahan data','skor 34','Susun L(x), hitung lebar optimum dan luas maksimum, lalu sketsa grafik. Centang "Tampilkan kurva luas" untuk memeriksa sketsamu.'],['Tahap 5: Verifikasi','skor 14','Bandingkan hasil hitungan dengan data tabel. Apa yang terjadi jika x mendekati 0 atau 20?'],['Tahap 6: Generalisasi','skor 14','Tulis ukuran optimum, luas maksimum, dan bentuk khusus kandang.']]);
+let rec=[];
+function p6(){const x=+$('x6').value,p=20-x,L=p*x;$('ox6').textContent=fmt(x)+' m';
+ const svg=$('f6').querySelector('svg'),W=svg.clientWidth,H=svg.clientHeight;
+ if(W){const s=Math.min((W-130)/19,(H-60)/19),rw=p*s,rh=x*s,ox=(W-rw)/2,oy=(H-rh)/2+6;
+  svg.innerHTML=`<rect x="${ox}" y="${oy}" width="${rw}" height="${rh}" fill="color-mix(in srgb,var(--green) 18%,transparent)" stroke="var(--green)" stroke-width="3" stroke-dasharray="8 5"/><text x="${ox+rw/2}" y="${oy-10}" text-anchor="middle" class="lb" style="fill:var(--ink)">p = ${fmt(p)} m</text><text x="${ox-8}" y="${oy+rh/2+4}" text-anchor="end" class="lb" style="fill:var(--ink)">x = ${fmt(x)} m</text><text x="${ox+rw/2}" y="${oy+rh/2+5}" text-anchor="middle" class="lb" style="fill:var(--green)">L = ${fmt(L)} m²</text>`}
+ $('r6').innerHTML=`<div><small>Lebar x</small><b>${fmt(x)} m</b></div><div><small>Panjang p</small><b>${fmt(p)} m</b></div><div><small>Keliling</small><b>${fmt(2*(p+x))} m</b></div><div><small>Luas L</small><b>${fmt(L)} m²</b></div>`;
+ const f=$('c6c').checked?[{fn:t=>t*(20-t),c:BLUE,w:3}]:[];
+ plot('f6b',{xr:[-1,21],yr:[-10,110],step:5,ystep:20,f,p:[...rec.map(r=>({x:r[0],y:r[2],c:BLUE,r:4})),{x,y:L,c:RED,t:'('+fmt(x)+', '+fmt(L)+')'}]});
+ $('t6').innerHTML=`<tr><th>Lebar x (m)</th><th>Panjang p (m)</th><th>Luas L (m²)</th></tr>`+(rec.length?rec.map(r=>`<tr><td>${fmt(r[0])}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td></tr>`).join(''):`<tr><td colspan="3">Belum ada data. Geser x lalu klik "Catat ke tabel".</td></tr>`)}
+$('x6').addEventListener('input',p6);$('c6c').addEventListener('change',p6);
+$('rec6').addEventListener('click',()=>{const x=+$('x6').value;if(!rec.some(r=>r[0]===x)){rec.push([x,20-x,x*(20-x)]);rec.sort((u,v)=>u[0]-v[0])}p6()});
+$('clr6').addEventListener('click',()=>{rec=[];p6()});
+const ro6=new ResizeObserver(p6);ro6.observe($('f6'));
+
+
+/* latihan */
+const LT={
+1:[['Manakah yang merupakan fungsi kuadrat?',['y = 3x − 5','y = 2x² − x + 4','y = x³ + 1','y = 5/x'],1,'Fungsi kuadrat memiliki pangkat tertinggi 2 pada x dengan a ≠ 0. Hanya y = 2x² − x + 4 yang memenuhi.'],
+ ['Pada f(x) = −x² + 7, nilai a, b, dan c adalah …',['a = −1, b = 0, c = 7','a = 1, b = 7, c = 0','a = −1, b = 7, c = 0','a = 0, b = −1, c = 7'],0,'Tulis dalam bentuk ax² + bx + c: −1·x² + 0·x + 7, jadi a = −1, b = 0, c = 7.'],
+ ['Untuk f(x) = x², pernyataan yang benar adalah …',['Nilai Δy selalu tetap','f(−4) = f(4)','Grafiknya berupa garis lurus','f(−4) = −16'],1,'f(−4) = (−4)² = 16 dan f(4) = 16, jadi f(−4) = f(4). Ini menunjukkan grafik simetris terhadap sumbu y.']],
+2:[['Grafik f(x) = −2x² terbuka ke arah …',['atas','bawah','kanan','kiri'],1,'Nilai a = −2 negatif, sehingga parabola terbuka ke bawah.'],
+ ['Grafik manakah yang paling sempit?',['y = 0,2x²','y = 1,5x²','y = −4x²','y = 3x²'],2,'Kelebaran ditentukan oleh |a|. Nilai |−4| = 4 paling besar, sehingga y = −4x² paling sempit.'],
+ ['Grafik f(x) = ax² melalui titik (1, −3). Nilai a adalah …',['3','−3','1/3','−1/3'],1,'Substitusi x = 1: f(1) = a·1² = a = −3. Jadi a = −3 dan grafik terbuka ke bawah.']],
+3:[['Grafik y = x² + 5x − 7 memotong sumbu y di titik …',['(0, −7)','(0, 5)','(−7, 0)','(0, 7)'],0,'Titik potong sumbu y diperoleh saat x = 0, yaitu y = c = −7.'],
+ ['Jika b pada y = x² + bx + 1 diubah dari 0 menjadi 4, titik puncak bergeser ke …',['kanan','kiri','atas saja','tidak bergeser'],1,'Sumbu simetri x = −b/(2a) berubah dari 0 menjadi −2, sehingga puncak bergeser ke kiri.'],
+ ['Jika c pada y = x² + 2x + c diubah dari 1 menjadi 5, maka grafik …',['menjadi lebih sempit','bergeser ke atas 4 satuan dengan bentuk tetap','berubah arah bukaan','bergeser ke kanan 4 satuan'],1,'Menambah c sebesar 4 menaikkan setiap nilai y sebesar 4. Bentuk dan kelebaran tetap karena a tidak berubah.']],
+4:[['Sumbu simetri grafik y = x² − 10x + 3 adalah …',['x = 5','x = −5','x = 10','x = 3'],0,'x = −b/(2a) = −(−10)/(2·1) = 5.'],
+ ['Titik puncak grafik y = x² + 4x + 1 adalah …',['(2, 13)','(−2, −3)','(−4, 1)','(2, −3)'],1,'xₚ = −4/(2·1) = −2, lalu yₚ = (−2)² + 4(−2) + 1 = −3. Titik puncak (−2, −3).'],
+ ['Fungsi y = −2x² + 8x − 1 memiliki …',['nilai minimum 7','nilai maksimum 7','nilai maksimum −1','nilai minimum −9'],1,'a < 0 sehingga puncak adalah titik maksimum. xₚ = −8/(2·(−2)) = 2 dan y = −8 + 16 − 1 = 7.']],
+5:[['Nilai diskriminan x² + 3x − 4 adalah …',['−7','7','25','−25'],2,'D = b² − 4ac = 3² − 4(1)(−4) = 9 + 16 = 25.'],
+ ['Grafik y = x² + 8x + 16 terhadap sumbu x …',['memotong di dua titik','menyinggung di satu titik','tidak memotong','memotong di tiga titik'],1,'D = 64 − 64 = 0, sehingga grafik menyinggung sumbu x (akar kembar x = −4).'],
+ ['Grafik y = 3x² + x + 2 …',['memotong sumbu x di dua titik','menyinggung sumbu x','tidak memotong sumbu x','melalui titik (0, 0)'],2,'D = 1 − 24 = −23 < 0, sehingga tidak ada akar real dan grafik tidak memotong sumbu x.']],
+6:[['Tali sepanjang 32 m dibentuk menjadi persegi panjang dengan lebar x. Panjangnya adalah …',['32 − x','16 − x','16 − 2x','8 − x'],1,'Keliling 2(p + x) = 32, sehingga p + x = 16 dan p = 16 − x.'],
+ ['Luas persegi panjang tersebut L(x) = x(16 − x) maksimum ketika x = …',['4','8','16','32'],1,'L(x) = −x² + 16x, sehingga x = −16/(2·(−1)) = 8.'],
+ ['Luas maksimumnya adalah …',['32 m²','48 m²','64 m²','128 m²'],2,'L(8) = 8 × 8 = 64 m². Bentuk optimumnya persegi.']]};
+for(const k in LT){const el=$('lt'+k);const st={};
+ el.innerHTML=`<h3>Latihan Pertemuan ${k}</h3><p class="note" style="margin-top:4px">Kerjakan setelah rangkuman. Pilih satu jawaban; umpan balik langsung muncul.</p>`+LT[k].map((q,i)=>`<div class="q"><p>${i+1}. ${q[0]}</p><div class="op">${q[1].map((o,j)=>`<button type="button" data-q="${i}" data-o="${j}">${String.fromCharCode(65+j)}. ${o}</button>`).join('')}</div><p class="fb" id="fb${k}_${i}" aria-live="polite"></p></div>`).join('')+`<p class="sc" id="sc${k}"></p>`;
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.q,o=+b.dataset.o,q=LT[k][i],ok=o===q[2];
+  b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('ok','no'));b.classList.add(ok?'ok':'no');
+  $('fb'+k+'_'+i).innerHTML=ok?`<b class="ok">Benar.</b> ${q[3]}`:`<b class="no">Belum tepat.</b> Coba periksa lagi dengan grafik atau rangkuman, lalu pilih jawaban lain.`;
+  if(st[i]===undefined)st[i]=ok;const n=Object.keys(st).length;if(n===LT[k].length){const c=Object.values(st).filter(Boolean).length;$('sc'+k).textContent=`Benar pada percobaan pertama: ${c} dari ${n} soal.`}})}
+/* tabel nilai */
+function tv(k,fn,xc){const on=$('tvc'+k).checked,t=$('tv'+k);t.hidden=!on;if(!on)return;const c=Math.round(xc),xs=[-3,-2,-1,0,1,2,3].map(d=>c+d);
+ t.innerHTML=`<tr><th>x</th>${xs.map(x=>`<th>${fmt(x)}</th>`).join('')}</tr><tr><th>f(x)</th>${xs.map(x=>`<td>${fmt(fn(x))}</td>`).join('')}</tr>`}
+const TV={2:()=>{const a=+$('a2').value;tv(2,x=>a*x*x,0)},3:()=>{const b=+$('b3').value,c=+$('c3').value;tv(3,x=>x*x+b*x+c,-b/2)},
+ 4:()=>{const a=+$('a4').value||.5,b=+$('b4').value,c=+$('c4').value;tv(4,x=>a*x*x+b*x+c,-b/(2*a))},5:()=>{const a=+$('a5').value||.5,b=+$('b5').value,c=+$('c5').value;tv(5,x=>a*x*x+b*x+c,-b/(2*a))}};
+const IDS={2:['a2','c2r'],3:['b3','c3','c3r'],4:['a4','b4','c4','c4v'],5:['a5','b5','c5','c5v']};
+for(const k in TV){[...IDS[k],'tvc'+k].forEach(i=>$(i).addEventListener('input',TV[k]));$('tvc'+k).addEventListener('change',TV[k]);
+}
+['b2','bb3','bb4','bb5'].forEach((id,ix)=>$(id).addEventListener('click',()=>TV[ix+2]()));
+
+/* routing */
+const views=['beranda','p1','p2','p3','p4','p5','p6'];
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:'beranda';
+ views.forEach(n=>$('v-'+n).classList.toggle('on',n===v));
+ document.querySelectorAll('#nav a').forEach(a=>{if(a.getAttribute('href')==='#'+v)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+ requestAnimationFrame(()=>{Object.keys(figs).forEach(draw);p6()});window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+p1();p2();p3();p4();p5();p6();
+document.querySelectorAll('.fig').forEach(f=>ro.observe(f));
+route();
+}
+</script>
+</body></html>
